@@ -1,0 +1,65 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>LIMELIGHT | Habiba Solomon</title>
+<meta property="og:title" content="LIMELIGHT | Habiba Solomon"><meta property="og:description" content="Listen, watch and book Habiba Solomon."><meta property="og:image" content="__BASE__banner.jpg">
+<style>
+:root{--bg:#070b22;--card:#121a42;--ink:#f4f5ff;--mut:#9aa3cc;--or:#ff7a14}
+:root.light{--bg:#fff6ee;--card:#fff;--ink:#17122b;--mut:#66607a}
+*{box-sizing:border-box;margin:0}body{background:var(--bg);color:var(--ink);font:14px/1.5 Poppins,system-ui,sans-serif;padding:14px 16px 190px}main{max-width:900px;margin:auto}
+img{object-fit:cover;max-width:100%}h2{font-size:18px;margin:22px 0 10px}a{color:inherit;text-decoration:none}
+button,.b,input,select{font:inherit;color:var(--ink);background:var(--card);border:1px solid #8884;border-radius:12px;padding:8px 13px;cursor:pointer}
+.or{background:var(--or);color:#1a0800;font-weight:700;border:0}header{display:flex;gap:8px;align-items:center}header img{width:64px;background:#070b22;border-radius:12px;padding:5px;margin-right:auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}.card{background:var(--card);border-radius:16px;padding:9px}.card img{width:100%;aspect-ratio:1;border-radius:11px;display:block}
+.row{display:flex;gap:10px;align-items:center;padding:7px 0;cursor:pointer}.row img{width:50px;height:50px;border-radius:10px}.row span{flex:1;min-width:0}small{display:block;color:var(--mut)}
+.glow{background:linear-gradient(#5a2204,#2a1004);color:#fff;border:2px solid #ffb056;box-shadow:0 0 6px #ffd09a,0 0 20px var(--or),0 0 55px #ff6a00aa,inset 0 0 16px #ff8a1f,inset 0 0 45px #ff6a0066}
+#mini{position:fixed;left:10px;right:10px;bottom:66px;max-width:600px;margin:auto;border-radius:40px;padding:6px 16px}#mini small{color:#ffd9b8}
+.glow button{background:none;border:0;color:#fff;font-size:20px;padding:6px 10px}.glow button.on{color:var(--or);text-shadow:0 0 8px #fff}
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);display:flex;justify-content:space-around;padding:14px}
+.big{max-width:460px;margin:14px auto;border-radius:36px;padding:20px;text-align:center}.big>img,video{width:100%;max-height:55vh;border-radius:20px}.big input[type=range]{width:100%;accent-color:#fff}
+.times{display:flex;justify-content:space-between}.c{padding:8px 0;border-bottom:1px solid #8884;overflow-wrap:anywhere}.c.r{margin-left:24px}.c button{font-size:11px;padding:2px 8px;margin-right:5px}
+input#q,#f input{width:100%;margin:5px 0}[hidden]{display:none!important}
+</style></head><body><main>
+<header><img src="logo.png" alt="Limelight"><button id="theme" aria-label="Light or dark mode">◐</button><a class="b or book" target="_blank">Book an artist</a></header>
+<div id="page"></div><audio id="au"></audio></main>
+<div id="mini" class="glow row" hidden><img src="cover.jpg" alt=""><span><b id="mt"></b><small>Habiba Solomon</small></span><button id="mp" aria-label="Play or pause">▶</button></div>
+<nav><a href="#home">Home</a><a href="#search">Search</a><a href="#library">Library</a><a href="#artist">Artist</a></nav>
+<script>
+const WHATSAPP="2347038623397";
+const DB="";       // Firebase Realtime Database URL, for comments everyone can see
+const S={s1:"Pedole",s2:"Black Girl",s3:"Dew",s4:"SuperMan",s5:"I Raise A Halleluja",s6:"Immutable"},V={v1:"Music video",v2:"HID"},T={...S,...V};
+const $=i=>document.getElementById(i),au=$("au"),page=$("page");
+const load=(k,d)=>{try{return JSON.parse(localStorage[k])??d}catch{return d}},save=(k,v)=>{try{localStorage[k]=JSON.stringify(v)}catch{}};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>"&#"+c.charCodeAt(0)+";");
+let liked=load("liked",[]),lists=load("lists",{}),recent=load("recent",[]),queue=Object.keys(S),cur="s1",shuffle=false,repeat=0,reply=null;
+const img=id=>V[id]?"t"+id[1]+".jpg":"cover.jpg";
+const rows=ids=>ids.map(id=>`<a class="row" href="#${V[id]?"watch":"play"}/${id}"><img src="${img(id)}" alt=""><span><b>${T[id]}</b><small>Habiba Solomon</small></span>▶</a>`).join("")||"<p>Nothing here yet.</p>";
+const cards=ids=>`<div class="grid">${ids.map(id=>`<a class="card" href="#${V[id]?"watch":"play"}/${id}"><img src="${img(id)}" alt=""><b>${T[id]}</b></a>`).join("")}</div>`;
+function start(id){if(cur!==id||!au.src){cur=id;au.src=id+".mp3";recent=[id,...recent.filter(x=>x!==id)].slice(0,5);save("recent",recent)}au.play().catch(()=>{});$("mt").textContent=S[id];if("mediaSession"in navigator)navigator.mediaSession.metadata=new MediaMetadata({title:S[id],artist:"Habiba Solomon",artwork:[{src:"cover.jpg"}]})}
+function step(d){const i=queue.indexOf(cur);let n=queue[(i+d+queue.length)%queue.length];if(shuffle){const o=queue.filter(x=>x!==cur);n=o[Math.random()*o.length|0]||cur}start(n);if(location.hash.startsWith("#play"))location.hash="play/"+n}
+function share(id){const url=new URL(id+".html",location.href).href;navigator.share?navigator.share({title:T[id],url}).catch(()=>{}):open("https://wa.me/?text="+encodeURIComponent(url))}
+const extras=id=>`<p><button id="like">${liked.includes(id)?"♥ Liked":"♡ Like"}</button> <button id="sh">Share</button> <button id="add">Add to playlist</button></p>`;
+const comments=`<h2>Comments</h2><div id="coms">Loading…</div><div id="f"><input id="nm" placeholder="Your name" maxlength="40"><input id="tx" placeholder="Write a comment" maxlength="400"><button id="send">Post comment</button></div>${DB?"":"<small>For now, comments are saved on this phone only.</small>"}`;
+async function getC(id){if(!DB)return load("c_"+id,{});const r=await fetch(DB+"/comments/"+id+".json");if(!r.ok)throw 0;return await r.json()||{}}
+async function putC(id,key,val){if(DB){const r=await fetch(`${DB}/comments/${id}/${key}.json`,{method:"PUT",body:JSON.stringify(val)});if(!r.ok)throw 0}else{const a=load("c_"+id,{});a[key]=val;save("c_"+id,a)}}
+async function draw(id){const box=$("coms");try{const a=Object.entries(await getC(id));const one=([k,c],r)=>`<div class="c${r?" r":""}"><b>${esc(c.name)}</b><div>${esc(c.text)}</div><button data-like="${esc(k)}">Like ${+c.likes||0}</button>${r?"":`<button data-re="${esc(k)}">Reply</button>`}</div>`;
+box.innerHTML=a.filter(x=>!x[1].parent).map(x=>one(x)+a.filter(y=>y[1].parent===x[0]).map(y=>one(y,1)).join("")).join("")||"No comments yet. Be the first.";
+box.onclick=async e=>{const d=e.target.dataset;if(d.re){reply=d.re;$("tx").focus()}if(d.like){const c=Object.fromEntries(a)[d.like];await putC(id,d.like,{...c,likes:(+c.likes||0)+1});draw(id)}}}catch{box.textContent="Comments did not load. Check your connection."}}
+function wire(id){reply=null;$("like").onclick=()=>{liked=liked.includes(id)?liked.filter(x=>x!==id):[...liked,id];save("liked",liked);$("like").textContent=liked.includes(id)?"♥ Liked":"♡ Like"};$("sh").onclick=()=>share(id);
+$("add").onclick=()=>{const n=prompt("Playlist name",Object.keys(lists)[0]||"My playlist");if(n){lists[n]=[...new Set([...(lists[n]||[]),id])];save("lists",lists)}};
+$("send").onclick=async()=>{const name=$("nm").value.trim(),text=$("tx").value.trim();if(!name||!text)return;try{await putC(id,Date.now(),{name,text,parent:reply,likes:0});$("tx").value="";reply=null;draw(id)}catch{alert("Comment not saved. Try again.")}};draw(id)}
+const fmt=s=>isFinite(s)?(s/60|0)+":"+String(s%60|0).padStart(2,"0"):"0:00";
+function tick(){$("mp").textContent=au.paused?"▶":"⏸";if($("seek")){$("pp").textContent=$("mp").textContent;$("seek").value=au.currentTime/au.duration*100||0;$("now").textContent=fmt(au.currentTime);$("dur").textContent=fmt(au.duration)}}
+function route(){const[v,id]=location.hash.slice(1).split("/");page.innerHTML="";scrollTo(0,0);
+if(v==="play"&&S[id]){start(id);page.innerHTML=`<div class="big glow"><img src="cover.jpg" alt=""><h2>${S[id]}</h2><small>Habiba Solomon</small><input id="seek" type="range" value="0" aria-label="Seek"><div class="times"><span id="now"></span><span id="dur"></span></div><p><button id="shf" class="${shuffle?"on":""}" aria-label="Shuffle">🔀</button><button id="pv">⏮</button><button id="pp">▶</button><button id="nx">⏭</button><button id="rp" class="${repeat?"on":""}" aria-label="Repeat one">🔁</button></p><label>Volume <input id="vol" type="range" max="1" step=".05" value="${au.volume}"></label></div>${extras(id)}${comments}<h2>Up next</h2>${rows(queue.filter(x=>x!==id))}`;
+$("seek").oninput=e=>{if(au.duration)au.currentTime=e.target.value/100*au.duration};$("vol").oninput=e=>au.volume=e.target.value;$("pp").onclick=toggle;$("pv").onclick=()=>step(-1);$("nx").onclick=()=>step(1);$("shf").onclick=e=>{shuffle=!shuffle;e.target.classList.toggle("on")};$("rp").onclick=e=>{repeat=!repeat;e.target.classList.toggle("on")};wire(id);tick()}
+else if(v==="watch"&&V[id]){au.pause();page.innerHTML=`<div class="big glow"><video src="${id}.mp4" poster="${img(id)}" controls autoplay playsinline></video><h2>${V[id]}</h2><small>Habiba Solomon</small></div>${extras(id)}${comments}<h2>More videos</h2>${rows(Object.keys(V).filter(x=>x!==id))}`;wire(id)}
+else if(v==="search"){page.innerHTML=`<h2>Search</h2><input id="q" placeholder="Song or video title"><div id="res">${rows(Object.keys(T))}</div>`;$("q").oninput=e=>$("res").innerHTML=rows(Object.keys(T).filter(k=>T[k].toLowerCase().includes(e.target.value.toLowerCase())))}
+else if(v==="library"){page.innerHTML=`<h2>Liked</h2>${rows(liked.filter(x=>T[x]))}${Object.entries(lists).map(([n,l])=>`<h2>${esc(n)}</h2>${rows(l.filter(x=>T[x]))}`).join("")}<h2>Recently played</h2>${rows(recent.filter(x=>S[x]))}`}
+else if(v==="artist"){page.innerHTML=`<h2>Habiba Solomon</h2><a class="b or book" target="_blank">Book Habiba on WhatsApp</a><h2>Photos</h2><div class="grid">${[1,2,3,4,5].map(n=>`<img src="p${n}.jpg" alt="Photo ${n}" loading="lazy" style="width:100%;aspect-ratio:3/4;border-radius:14px">`).join("")}</div>`}
+else page.innerHTML=`<h2>Songs</h2>${cards(Object.keys(S))}<h2>Videos</h2>${cards(Object.keys(V))}`;
+$("mini").hidden=!au.src||v==="play"||v==="watch";book()}
+function book(){document.querySelectorAll(".book").forEach(a=>a.href="https://wa.me/"+WHATSAPP+"?text="+encodeURIComponent("Hello, I would like to make a booking enquiry for Habiba Solomon through LIMELIGHT."))}
+function toggle(){au.paused?au.play():au.pause()}
+$("mp").onclick=e=>{e.stopPropagation();toggle()};$("mini").onclick=()=>location.hash="play/"+cur;
+au.onplay=au.onpause=au.ontimeupdate=tick;au.onended=()=>{if(repeat){au.currentTime=0;au.play()}else step(1)};
+const root=document.documentElement;root.classList.toggle("light",load("light",matchMedia("(prefers-color-scheme:light)").matches));$("theme").onclick=()=>save("light",root.classList.toggle("light"));
+onhashchange=route;route();
+</script></body></html>
